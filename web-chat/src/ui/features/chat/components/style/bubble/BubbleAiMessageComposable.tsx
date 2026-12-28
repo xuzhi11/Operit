@@ -7,6 +7,7 @@ import {
   assistantHeaderName,
   bubbleImageStyle
 } from '../../../util/chatUtils';
+import { StarFilledIcon, StarOutlineIcon } from '../../../util/chatIcons';
 import type { WebChatMessage, WebThemeSnapshot } from '../../../util/chatTypes';
 
 function BubbleAvatar({
@@ -27,10 +28,14 @@ function BubbleAvatar({
 
 export function BubbleAiMessageComposable({
   message,
-  theme
+  theme,
+  isFavorite,
+  onToggleFavorite
 }: {
   message: WebChatMessage;
   theme: WebThemeSnapshot | null;
+  isFavorite: boolean;
+  onToggleFavorite?: (timestamp: number, isFavorite: boolean) => void;
 }) {
   const headerName = assistantHeaderName(message, theme);
   const headerMeta = assistantHeaderMeta(message, theme);
@@ -60,13 +65,28 @@ export function BubbleAiMessageComposable({
     .filter(Boolean)
     .join(' ');
   const showWideHeader = wideLayout && (showAvatar || headerName || headerMeta);
+  const favoriteButton = onToggleFavorite ? (
+    <button
+      className="chat-message-favorite-toggle"
+      aria-label={isFavorite ? '取消收藏' : '收藏'}
+      onClick={(event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        onToggleFavorite(message.timestamp, !isFavorite);
+      }}
+      type="button"
+    >
+      {isFavorite ? <StarFilledIcon size={16} /> : <StarOutlineIcon size={16} />}
+    </button>
+  ) : null;
   const attachmentBackground = theme?.bubble.assistant_bubble_color ?? theme?.palette?.surface_color;
   const attachmentText = theme?.bubble.assistant_text_color ?? theme?.palette?.on_surface_color;
 
   if (wideLayout) {
     return (
-      <article className="bubble-message-composable ai is-wide">
-        {showWideHeader ? (
+    <article className="bubble-message-composable ai is-wide">
+      {favoriteButton}
+      {showWideHeader ? (
           <div className="bubble-message-header">
             {showAvatar ? (
               <BubbleAvatar
@@ -123,6 +143,7 @@ export function BubbleAiMessageComposable({
 
   return (
     <article className={`bubble-message-composable ai is-compact ${showAvatar ? 'has-avatar' : 'no-avatar'}`}>
+      {favoriteButton}
       <div className="bubble-inline-row ai">
         {showAvatar ? (
           <BubbleAvatar

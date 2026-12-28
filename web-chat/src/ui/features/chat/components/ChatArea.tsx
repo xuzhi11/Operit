@@ -74,6 +74,11 @@ export function ChatArea({
   const threadRef = useRef<HTMLDivElement | null>(null);
   const onJumpToLatestRef = useRef(onJumpToLatest);
   const [viewportHeightPx, setViewportHeightPx] = useState(0);
+  const [favoriteOverrides, setFavoriteOverrides] = useState<Record<number, boolean>>({});
+  const handleToggleFavorite = (timestamp: number, isFavorite: boolean) => {
+    setFavoriteOverrides((current) => ({ ...current, [timestamp]: isFavorite }));
+    void onToggleFavoriteMessage(timestamp, isFavorite);
+  };
   const [messageAnchors, setMessageAnchors] = useState<Map<number, ChatScrollMessageAnchor>>(
     () => new Map()
   );
@@ -256,9 +261,19 @@ export function ChatArea({
                   key={message.id}
                 >
                   {chatStyle === 'bubble' ? (
-                    <BubbleStyleChatMessage message={message} theme={theme} />
+                    <BubbleStyleChatMessage
+                      message={message}
+                      theme={theme}
+                      isFavorite={favoriteOverrides[message.timestamp] ?? message.is_favorite ?? false}
+                      onToggleFavorite={handleToggleFavorite}
+                    />
                   ) : (
-                    <CursorStyleChatMessage message={message} theme={theme} />
+                    <CursorStyleChatMessage
+                      message={message}
+                      theme={theme}
+                      isFavorite={favoriteOverrides[message.timestamp] ?? message.is_favorite ?? false}
+                      onToggleFavorite={handleToggleFavorite}
+                    />
                   )}
                 </div>
               );

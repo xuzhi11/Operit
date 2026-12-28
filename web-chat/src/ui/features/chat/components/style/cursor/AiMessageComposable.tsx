@@ -1,14 +1,18 @@
 import { MessageAttachmentTag } from '../../attachments';
 import { CustomXmlRenderer } from '../../part/CustomXmlRenderer';
 import { assistantCompactMeta } from '../../../util/chatUtils';
+import { StarFilledIcon, StarOutlineIcon } from '../../../util/chatIcons';
 import type { WebChatMessage, WebThemeSnapshot } from '../../../util/chatTypes';
-
 export function AiMessageComposable({
   message,
-  theme
+  theme,
+  isFavorite,
+  onToggleFavorite
 }: {
   message: WebChatMessage;
   theme: WebThemeSnapshot | null;
+  isFavorite: boolean;
+  onToggleFavorite?: (timestamp: number, isFavorite: boolean) => void;
 }) {
   const detailText = assistantCompactMeta(message, theme);
   const attachmentBackground = theme?.bubble.assistant_bubble_color ?? theme?.palette?.surface_color;
@@ -22,6 +26,20 @@ export function AiMessageComposable({
           <span className="cursor-message-detail" title={detailText}>
             {detailText}
           </span>
+        ) : null}
+        {onToggleFavorite ? (
+          <button
+            className="chat-message-favorite-toggle"
+            aria-label={isFavorite ? '取消收藏' : '收藏'}
+            onClick={(event) => {
+              event.preventDefault();
+              event.stopPropagation();
+              onToggleFavorite(message.timestamp, !isFavorite);
+            }}
+            type="button"
+          >
+            {isFavorite ? <StarFilledIcon size={16} /> : <StarOutlineIcon size={16} />}
+          </button>
         ) : null}
       </div>
       <div className="chat-message-content cursor-ai-body">

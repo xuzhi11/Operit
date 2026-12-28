@@ -1169,3 +1169,30 @@
   word-break: normal;
   overflow-wrap: break-word;
 }
+
+.cursor-ai-message,
+.bubble-message-composable {
+  position: relative;
+}
+.chat-message-favorite-toggle {
+  position: absolute;
+  top: 2px;
+  right: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(127, 127, 127, 0.10);
+  color: #e6b800;
+  cursor: pointer;
+  z-index: 6;
+  padding: 0;
+  opacity: 0.55;
+}
+.chat-message-favorite-toggle:hover {
+  background: rgba(127, 127, 127, 0.22);
+  opacity: 1;
+}

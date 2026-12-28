@@ -87,6 +87,7 @@ export interface WebChatMessage {
   image_links?: WebMessageImageLink[];
   content_blocks?: WebMessageContentBlock[] | null;
   attachments: WebMessageAttachment[];
+  is_favorite?: boolean;
 }
 
 export interface WebChatMessagesPage {
