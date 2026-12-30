@@ -1050,6 +1050,46 @@ private fun MessageItem(
                     },
                     modifier = Modifier.height(36.dp)
                 )
+                // 收藏消息
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            "收藏",
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontSize = 13.sp
+                        )
+                    },
+                    onClick = {
+                        showContextMenu = false
+                        try {
+                            val dir = java.io.File("/sdcard/Download/Operit")
+                            if (!dir.exists()) dir.mkdirs()
+                            val file = java.io.File(dir, "favorites.json")
+                            val array = if (file.exists()) org.json.JSONArray(file.readText()) else org.json.JSONArray()
+                            val item = org.json.JSONObject()
+                            item.put("chatId", currentChatId)
+                            item.put("index", index)
+                            item.put("roleName", message.roleName)
+                            item.put("timestamp", message.timestamp)
+                            item.put("content", message.content)
+                            item.put("savedAt", System.currentTimeMillis())
+                            array.put(item)
+                            file.writeText(array.toString(2))
+                            android.widget.Toast.makeText(context, "已收藏", android.widget.Toast.LENGTH_SHORT).show()
+                        } catch (e: Exception) {
+                            android.widget.Toast.makeText(context, "收藏失败", android.widget.Toast.LENGTH_SHORT).show()
+                        }
+                    },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Default.Star,
+                            contentDescription = "收藏",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    },
+                    modifier = Modifier.height(36.dp)
+                )
             }
 
             if (message.sender == "ai" && message.variantCount > 1) {
