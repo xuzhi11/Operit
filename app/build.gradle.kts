@@ -434,8 +434,8 @@ android {
         }
         debug {
             applicationIdSuffix = ".debug"
-            signingConfig = signingConfigs.getByName("debug")
-            resValue("string", "app_name", "Operit Debug")
+            signingConfig = releaseSigningConfig ?: signingConfigs.getByName("debug")
+            resValue("string", "app_name", "Yuzhi")
         }
         create("clone") {
             initWith(getByName("debug"))
@@ -444,7 +444,7 @@ android {
                 signingConfig = releaseSigningConfig
             }
             matchingFallbacks += listOf("debug")
-            resValue("string", "app_name", "Operit Clone")
+            resValue("string", "app_name", "Yuzhi Clone")
         }
         create("nightly") {
             isMinifyEnabled = false
