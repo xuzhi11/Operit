@@ -205,6 +205,27 @@ jobs:
         run: |
           set -euo pipefail
           echo "sdk.dir=$ANDROID_HOME" > local.properties
+      - name: Configure signing
+        env:
+          ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -n "${ANDROID_KEYSTORE_B64:-}" ]; then
+            printf '%s' "$ANDROID_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/yuzhi-release.jks"
+            {
+              echo "RELEASE_STORE_FILE=$RUNNER_TEMP/yuzhi-release.jks"
+              echo "RELEASE_STORE_PASSWORD=$ANDROID_KEYSTORE_PASSWORD"
+              echo "RELEASE_KEY_ALIAS=$ANDROID_KEY_ALIAS"
+              echo "RELEASE_KEY_PASSWORD=$ANDROID_KEY_PASSWORD"
+            } >> local.properties
+            echo "Using fixed yuzhi keystore"
+          else
+            echo "No signing secret found, falling back to default debug signing"
+          fi
 
       - name: Run Gradle build
         env:
