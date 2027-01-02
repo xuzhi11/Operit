@@ -779,7 +779,7 @@ object WaifuMessageProcessor {
         if (ChatMarkupRegex.isToolTagName(tagName) || ChatMarkupRegex.isToolResultTagName(tagName)) {
             return false
         }
-        return XmlRenderPluginRegistry.supportsTag(tagName)
+        return XmlRenderPluginRegistry.supportsTag(tagName) || tagName == "voice" || tagName == "vmemory"
     }
 
     /**
